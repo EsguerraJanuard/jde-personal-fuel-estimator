@@ -1,26 +1,64 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-bg: #000000;
+  --color-surface: #000000;
+  --color-raised: #000000;
+  --color-line: #404040;
+  --color-fg: #ffffff;
+  --color-muted: #a3a3a3;
+  /* Status tokens are deliberately plain white: the app is strictly monochrome. */
+  --color-go: #ffffff;
+  --color-warn: #ffffff;
+  --color-danger: #ffffff;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
+  accent-color: #ffffff;
+  background-color: #000000;
+  color: #ffffff;
+  -webkit-tap-highlight-color: transparent;
+  /* Stop iOS from resizing text when the phone is rotated. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Keep scrolled-to boxes clear of the sticky Calculate button and the bottom bar. */
+  scroll-padding-bottom: calc(9rem + env(safe-area-inset-bottom));
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #000000;
+  color: #ffffff;
+}
+
+input,
+select,
+textarea {
+  caret-color: #ffffff;
+}
+
+::selection {
+  background: #ffffff;
+  color: #000000;
+}
+
+/* Lock page scroll while a modal dialog (preset sheet) is open. */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+button,
+a,
+input,
+select,
+summary,
+[role="button"],
+[role="switch"],
+[role="radio"] {
+  touch-action: manipulation;
 }
