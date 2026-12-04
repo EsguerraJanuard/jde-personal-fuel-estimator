@@ -10,11 +10,11 @@
  *
  * Change VERSION whenever you edit this file, the manifest or the icons.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE_PREFIX = "ertiga-fuel-";
 const CACHE = CACHE_PREFIX + VERSION;
 
-const PAGES = ["/", "/compare"];
+const PAGES = ["/", "/compare", "/presets"];
 const FILES = [
   "/manifest.json",
   "/icons/icon-192.png",

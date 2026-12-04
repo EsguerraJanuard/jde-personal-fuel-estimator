@@ -1,24 +1,19 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, type FormEvent } from "react";
 import { BottomBar } from "@/components/BottomBar";
 import { EfficiencyBar } from "@/components/EfficiencyBar";
 import { FuelPriceBar } from "@/components/FuelPriceBar";
 import { LegsEditor } from "@/components/LegsEditor";
-import {
-  PresetManager,
-  type PresetLoadTarget,
-  type PresetSaveSource,
-} from "@/components/PresetManager";
 import { ResultCard } from "@/components/ResultCard";
 import { TripDefaults } from "@/components/TripDefaults";
 import { useFuelPrice } from "@/hooks/useFuelPrice";
-import { revealFirstProblem } from "@/lib/revealProblem";
 import { useTrip } from "@/hooks/useTrip";
-import { formLegsToInput } from "@/lib/tripForm";
+import { revealFirstProblem } from "@/lib/revealProblem";
 
 /**
- * Trip estimator: remembered fuel price, legs, passengers, and a sticky Calculate button.
+ * Trip estimator: dashboard efficiency, remembered fuel price, legs (with the saved-preset dropdown),
+ * passengers and A/C, and a sticky Calculate button.
  */
 export function TripForm() {
   const { fuel, savePrice } = useFuelPrice();
@@ -33,25 +28,11 @@ export function TripForm() {
     updateLeg,
     setClimate,
     setPassengerTier,
-    loadFromPreset,
     addPresetLegs,
     calculate,
   } = useTrip(fuel?.pricePerLiter ?? null);
 
   const resultRef = useRef<HTMLElement | null>(null);
-  const [presetsOpen, setPresetsOpen] = useState(false);
-
-  const saveSources: PresetSaveSource[] = [
-    {
-      id: "current",
-      label: "Save current legs",
-      getSnapshot: () => ({
-        legs: formLegsToInput(form.legs),
-      }),
-    },
-  ];
-
-  const loadTargets: PresetLoadTarget[] = [{ id: "current", label: "Load" }];
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -136,19 +117,7 @@ export function TripForm() {
         ) : null}
       </div>
 
-      <BottomBar
-        activeTab="estimate"
-        onOpenPresets={() => setPresetsOpen(true)}
-        presetsOpen={presetsOpen}
-      />
-
-      <PresetManager
-        open={presetsOpen}
-        onClose={() => setPresetsOpen(false)}
-        saveSources={saveSources}
-        loadTargets={loadTargets}
-        onLoad={(preset) => loadFromPreset(preset)}
-      />
+      <BottomBar activeTab="estimate" />
     </>
   );
 }

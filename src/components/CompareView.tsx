@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, type FormEvent } from "react";
 import { BottomBar } from "@/components/BottomBar";
 import { CompareSummary } from "@/components/CompareSummary";
 import { EfficiencyBar } from "@/components/EfficiencyBar";
@@ -8,23 +8,18 @@ import { FuelPriceBar } from "@/components/FuelPriceBar";
 import { GoBadge } from "@/components/GoBadge";
 import { LegsEditor } from "@/components/LegsEditor";
 import { NumberField } from "@/components/NumberField";
-import {
-  PresetManager,
-  type PresetLoadTarget,
-  type PresetSaveSource,
-} from "@/components/PresetManager";
 import { TripDefaults } from "@/components/TripDefaults";
 import type { Preset } from "@/engine/types";
 import { useCompare } from "@/hooks/useCompare";
 import { useFuelPrice } from "@/hooks/useFuelPrice";
-import { revealFirstProblem } from "@/lib/revealProblem";
 import {
   DEFAULT_ROUTE_LABELS,
   ROUTE_LABEL_MAX,
   type RouteFormValues,
   type RouteKey,
 } from "@/lib/compareForm";
-import { formLegsToInput, type LegFormValues } from "@/lib/tripForm";
+import { revealFirstProblem } from "@/lib/revealProblem";
+import type { LegFormValues } from "@/lib/tripForm";
 
 interface RouteSectionProps {
   routeKey: RouteKey;
@@ -83,7 +78,10 @@ function RouteSection({
           }`}
         />
         {labelError ? (
-          <p id={labelErrorId} className="text-sm font-bold text-danger break-words">
+          <p
+            id={labelErrorId}
+            className="text-sm font-bold text-danger break-words"
+          >
             {labelError}
           </p>
         ) : null}
@@ -116,8 +114,8 @@ function RouteSection({
 }
 
 /**
- * Compare page: remembered fuel price, two routes, shared passengers/A-C, GO / TOSS-UP verdict,
- * summary and per-route breakdowns.
+ * Compare page: dashboard efficiency, remembered fuel price, two routes (each with the saved-preset
+ * dropdown), shared passengers and A/C, and the GO / TOSS-UP verdict with a side-by-side summary.
  */
 export function CompareView() {
   const { fuel, savePrice } = useFuelPrice();
@@ -134,35 +132,11 @@ export function CompareView() {
     setRouteEta,
     setClimate,
     setPassengerTier,
-    loadLegsIntoRoute,
     addPresetLegsToRoute,
     calculate,
   } = useCompare(fuel?.pricePerLiter ?? null);
 
   const resultsRef = useRef<HTMLElement | null>(null);
-  const [presetsOpen, setPresetsOpen] = useState(false);
-
-  const saveSources: PresetSaveSource[] = [
-    {
-      id: "A",
-      label: "Save Route A",
-      getSnapshot: () => ({
-        legs: formLegsToInput(form.routeA.legs),
-      }),
-    },
-    {
-      id: "B",
-      label: "Save Route B",
-      getSnapshot: () => ({
-        legs: formLegsToInput(form.routeB.legs),
-      }),
-    },
-  ];
-
-  const loadTargets: PresetLoadTarget[] = [
-    { id: "A", label: "Load into A" },
-    { id: "B", label: "Load into B" },
-  ];
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -260,7 +234,7 @@ export function CompareView() {
             className="min-w-0 scroll-mt-4 space-y-4"
           >
             {isResultStale ? (
-              <span className="inline-flex rounded-full border border-warn/50 bg-warn/10 px-2.5 py-1 text-xs font-medium text-warn">
+              <span className="inline-flex rounded-full border border-fg/50 px-2.5 py-1 text-xs font-medium text-fg">
                 Inputs changed
               </span>
             ) : null}
@@ -280,22 +254,7 @@ export function CompareView() {
         ) : null}
       </div>
 
-      <BottomBar
-        activeTab="compare"
-        onOpenPresets={() => setPresetsOpen(true)}
-        presetsOpen={presetsOpen}
-      />
-
-      <PresetManager
-        open={presetsOpen}
-        onClose={() => setPresetsOpen(false)}
-        saveSources={saveSources}
-        loadTargets={loadTargets}
-        onLoad={(preset, targetId) =>
-          loadLegsIntoRoute(targetId === "B" ? "routeB" : "routeA", preset)
-        }
-        note="Loading replaces only that route's legs. Shared A/C and passengers stay as they are."
-      />
+      <BottomBar activeTab="compare" />
     </>
   );
 }
