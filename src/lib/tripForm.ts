@@ -379,3 +379,36 @@ export function withoutLegOverrides(trip: TripInput | null): TripInput | null {
     }),
   };
 }
+
+/**
+ * True for a leg that has not been filled in yet: no distance typed and not a mixed-road leg.
+ */
+export function isBlankLeg(leg: LegFormValues): boolean {
+  return leg.distanceKm.trim() === "" && !(leg.mix && leg.mix.length > 0);
+}
+
+/**
+ * Adds a saved preset's legs after the legs already on the page. Blank legs at the END of the
+ * list (for example one you just added with + Add Leg) are used up first, so picking a preset
+ * fills them instead of leaving blank legs behind. Returns null when the result would have
+ * more than MAX_TRIP_LEGS legs. The legs it was given are not changed.
+ */
+export function appendPresetLegs(
+  current: readonly LegFormValues[],
+  presetLegs: readonly LegInput[],
+): LegFormValues[] | null {
+  let keep = current.length;
+  while (keep > 0 && isBlankLeg(current[keep - 1])) {
+    keep -= 1;
+  }
+
+  const added = legsToForm(Array.from(presetLegs)).map((leg) => ({
+    ...leg,
+    id: makeId(),
+  }));
+  if (keep + added.length > MAX_TRIP_LEGS) {
+    return null;
+  }
+
+  return [...current.slice(0, keep).map((leg) => ({ ...leg })), ...added];
+}

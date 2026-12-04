@@ -29,6 +29,7 @@ import {
   subscribeTripStorage,
 } from "@/lib/storage";
 import {
+  appendPresetLegs,
   createNewLegForm,
   legsToForm,
   MAX_TRIP_LEGS,
@@ -76,6 +77,7 @@ export interface UseCompareState {
   setClimate: (climate: ClimateState) => void;
   setPassengerTier: (tier: PassengerTier) => void;
   loadLegsIntoRoute: (route: RouteKey, preset: Preset) => void;
+  addPresetLegsToRoute: (route: RouteKey, preset: Preset) => boolean;
   calculate: () => boolean;
 }
 
@@ -261,6 +263,20 @@ export function useCompare(pricePerLiter: number | null): UseCompareState {
     [updateRoute],
   );
 
+  const addPresetLegsToRoute = useCallback(
+    (route: RouteKey, preset: Preset): boolean => {
+      const next = appendPresetLegs(form[route].legs, preset.legs);
+      if (next === null) {
+        return false;
+      }
+      updateRoute(route, (current) => ({ ...current, legs: next }));
+      setErrorsByField({});
+      setUnmappedErrors([]);
+      return true;
+    },
+    [form, updateRoute],
+  );
+
   const calculate = useCallback((): boolean => {
     if (pricePerLiter === null) {
       setErrorsByField({});
@@ -310,6 +326,7 @@ export function useCompare(pricePerLiter: number | null): UseCompareState {
     setClimate,
     setPassengerTier,
     loadLegsIntoRoute,
+    addPresetLegsToRoute,
     calculate,
   };
 }

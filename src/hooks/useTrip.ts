@@ -22,6 +22,7 @@ import {
   subscribeTripStorage,
 } from "@/lib/storage";
 import {
+  appendPresetLegs,
   createDefaultTripForm,
   createNewLegForm,
   formToTripInput,
@@ -53,6 +54,7 @@ export interface UseTripState {
   setClimate: (climate: ClimateState) => void;
   setPassengerTier: (tier: PassengerTier) => void;
   loadFromPreset: (preset: Preset) => void;
+  addPresetLegs: (preset: Preset) => boolean;
   calculate: () => boolean;
 }
 
@@ -209,6 +211,20 @@ export function useTrip(pricePerLiter: number | null): UseTripState {
     [updateForm],
   );
 
+  const addPresetLegs = useCallback(
+    (preset: Preset): boolean => {
+      const next = appendPresetLegs(form.legs, preset.legs);
+      if (next === null) {
+        return false;
+      }
+      updateForm((current) => ({ ...current, legs: next }));
+      setErrorsByField({});
+      setUnmappedErrors([]);
+      return true;
+    },
+    [form.legs, updateForm],
+  );
+
   const calculate = useCallback((): boolean => {
     if (pricePerLiter === null) {
       setErrorsByField({});
@@ -253,6 +269,7 @@ export function useTrip(pricePerLiter: number | null): UseTripState {
     setClimate,
     setPassengerTier,
     loadFromPreset,
+    addPresetLegs,
     calculate,
   };
 }

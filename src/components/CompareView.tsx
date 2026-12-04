@@ -14,6 +14,7 @@ import {
   type PresetSaveSource,
 } from "@/components/PresetManager";
 import { TripDefaults } from "@/components/TripDefaults";
+import type { Preset } from "@/engine/types";
 import { useCompare } from "@/hooks/useCompare";
 import { useFuelPrice } from "@/hooks/useFuelPrice";
 import { revealFirstProblem } from "@/lib/revealProblem";
@@ -35,6 +36,7 @@ interface RouteSectionProps {
   onAddLeg: () => void;
   onRemoveLeg: (index: number) => void;
   onUpdateLeg: (index: number, patch: Partial<LegFormValues>) => void;
+  onAddPreset: (preset: Preset) => boolean;
 }
 
 function RouteSection({
@@ -47,6 +49,7 @@ function RouteSection({
   onAddLeg,
   onRemoveLeg,
   onUpdateLeg,
+  onAddPreset,
 }: RouteSectionProps) {
   const labelId = `${routeKey}-label`;
   const labelErrorId = `${labelId}-error`;
@@ -96,6 +99,7 @@ function RouteSection({
         onUpdate={onUpdateLeg}
         heading="Legs"
         headingId={`${routeKey}-legs-heading`}
+        onAddPreset={onAddPreset}
       />
 
       <NumberField
@@ -131,6 +135,7 @@ export function CompareView() {
     setClimate,
     setPassengerTier,
     loadLegsIntoRoute,
+    addPresetLegsToRoute,
     calculate,
   } = useCompare(fuel?.pricePerLiter ?? null);
 
@@ -212,6 +217,7 @@ export function CompareView() {
             onAddLeg={() => addLeg("routeA")}
             onRemoveLeg={(index) => removeLeg("routeA", index)}
             onUpdateLeg={(index, patch) => updateLeg("routeA", index, patch)}
+            onAddPreset={(preset) => addPresetLegsToRoute("routeA", preset)}
           />
 
           <RouteSection
@@ -224,6 +230,7 @@ export function CompareView() {
             onAddLeg={() => addLeg("routeB")}
             onRemoveLeg={(index) => removeLeg("routeB", index)}
             onUpdateLeg={(index, patch) => updateLeg("routeB", index, patch)}
+            onAddPreset={(preset) => addPresetLegsToRoute("routeB", preset)}
           />
 
           <TripDefaults

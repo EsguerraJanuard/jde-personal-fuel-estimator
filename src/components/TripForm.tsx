@@ -34,6 +34,7 @@ export function TripForm() {
     setClimate,
     setPassengerTier,
     loadFromPreset,
+    addPresetLegs,
     calculate,
   } = useTrip(fuel?.pricePerLiter ?? null);
 
@@ -105,6 +106,7 @@ export function TripForm() {
             onUpdate={updateLeg}
             heading="Trip Legs"
             headingId="legs-heading"
+            onAddPreset={addPresetLegs}
           />
 
           <TripDefaults

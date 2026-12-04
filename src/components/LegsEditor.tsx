@@ -1,6 +1,8 @@
 "use client";
 
 import { LegRow } from "@/components/LegRow";
+import { PresetPicker } from "@/components/PresetPicker";
+import type { Preset } from "@/engine/types";
 import {
   MAX_TRIP_LEGS,
   MIN_TRIP_LEGS,
@@ -19,10 +21,12 @@ interface LegsEditorProps {
   onUpdate: (index: number, patch: Partial<LegFormValues>) => void;
   heading: string;
   headingId: string;
+  /** When given, a "saved preset" dropdown is shown under the Add Leg button. */
+  onAddPreset?: (preset: Preset) => boolean;
 }
 
 /**
- * Heading, list of LegRow editors, and Add Leg button for one list of legs.
+ * Heading, list of LegRow editors, Add Leg button and (optionally) the saved-preset dropdown.
  */
 export function LegsEditor({
   legs,
@@ -34,6 +38,7 @@ export function LegsEditor({
   onUpdate,
   heading,
   headingId,
+  onAddPreset,
 }: LegsEditorProps) {
   return (
     <section aria-labelledby={headingId} className="min-w-0 space-y-3">
@@ -72,6 +77,10 @@ export function LegsEditor({
           ? `Maximum ${MAX_TRIP_LEGS} legs reached`
           : "+ Add Leg"}
       </button>
+
+      {onAddPreset ? (
+        <PresetPicker id={`${idPrefix}-preset-picker`} onPick={onAddPreset} />
+      ) : null}
     </section>
   );
 }
